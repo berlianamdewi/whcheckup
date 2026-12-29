@@ -22,3 +22,4 @@ require __DIR__.'/auth.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/input.php';
 require __DIR__.'/setup.php';
+require __DIR__.'/status.php';
