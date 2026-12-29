@@ -14,7 +14,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         default => Inertia::render('dashboard'),
     })->name('dashboard');
 
-    Route::inertia('admin', 'admin/index')->middleware('role:admin')->name('admin');
 
     Route::get('input', function (Request $request) {
         $user = $request->user();
@@ -37,3 +36,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
+require __DIR__.'/admin.php';
