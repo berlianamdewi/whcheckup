@@ -65,7 +65,7 @@ class AdminController extends Controller
         $data = $request->validate([
             'site_id' => 'required|exists:sites,id',
             'activity_id' => 'required|exists:activities,id',
-            'variant' => 'nullable|string|max:30',
+            'variant' => 'nullable|in:Gulung,Peti,HPL,ACP',
             'weekday' => 'required|integer|min:1',
             'saturday' => 'required|integer|min:0',
             'effective_from' => 'required|date',

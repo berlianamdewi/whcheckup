@@ -74,7 +74,7 @@ export default function Admin({ sites, activities, users, targets }: Props) {
                             <option value="">Pilih aktivitas</option>
                             {activities.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                         </select>
-                        <input className={box} placeholder="Varian (Gulung, Peti), boleh kosong" value={target.data.variant} onChange={(e) => target.setData('variant', e.target.value)} />
+                        <select className={box} value={target.data.variant} onChange={(e) => target.setData('variant', e.target.value)}><option value="">Tanpa varian</option>{['Gulung', 'Peti', 'HPL', 'ACP'].map((v) => <option key={v}>{v}</option>)}</select>
                         <input className={box} type="number" placeholder="Target Senin–Jumat" value={target.data.weekday} onChange={(e) => target.setData('weekday', e.target.value)} />
                         <input className={box} type="number" placeholder="Target Sabtu" value={target.data.saturday} onChange={(e) => target.setData('saturday', e.target.value)} />
                         <input className={box} type="date" value={target.data.effective_from} onChange={(e) => target.setData('effective_from', e.target.value)} />
