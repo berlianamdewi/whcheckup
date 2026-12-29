@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: wh_checkup
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
