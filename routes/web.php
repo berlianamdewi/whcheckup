@@ -9,9 +9,9 @@ Route::redirect('/', '/login')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', fn (Request $request) => match ($request->user()->role) {
-        'admin' => redirect()->route('admin'),
+        'admin' => redirect()->route('ringkasan'),
         'spv' => redirect()->route('input'),
-        default => Inertia::render('dashboard'),
+        default => redirect()->route('ringkasan'),
     })->name('dashboard');
 
 
@@ -23,3 +23,4 @@ require __DIR__.'/admin.php';
 require __DIR__.'/input.php';
 require __DIR__.'/setup.php';
 require __DIR__.'/status.php';
+require __DIR__.'/ringkasan.php';
