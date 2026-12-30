@@ -24,3 +24,4 @@ require __DIR__.'/input.php';
 require __DIR__.'/setup.php';
 require __DIR__.'/status.php';
 require __DIR__.'/ringkasan.php';
+require __DIR__.'/detail.php';

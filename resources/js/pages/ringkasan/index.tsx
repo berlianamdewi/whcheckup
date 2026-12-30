@@ -76,7 +76,7 @@ export default function Ringkasan({ filters, isAdmin, sites, activities, cells, 
                             <tbody>
                                 {sites.map((s) => (
                                     <tr key={s.id}>
-                                        <th className="text-left">{s.code}</th>
+                                        <th className="text-left"><Link className="text-blue-600 underline" href={route('site', { site: s.id, period: filters.period, date: filters.date })}>{s.code}</Link></th>
                                         {activities.map((a) => {
                                             const v = cells[`${s.id}-${a.id}`];
                                             return <td key={a.id} className={`rounded-md py-1.5 font-semibold ${color(v)}`}>{v === undefined ? '–' : `${v}%`}</td>;
