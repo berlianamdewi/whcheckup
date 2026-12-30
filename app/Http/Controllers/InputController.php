@@ -11,7 +11,7 @@ use Inertia\Inertia;
 class InputController extends Controller
 {
     // Hanya unit milik site dan shift SPV yang login
-    private function units(Request $request)
+    protected function units(Request $request)
     {
         return DB::table('units')
             ->join('site_activities as sa', 'sa.id', '=', 'units.site_activity_id')
@@ -20,7 +20,7 @@ class InputController extends Controller
             ->where('units.active', true);
     }
 
-    private function target(int $siteActivity, Request $request, string $date): ?int
+    protected function target(int $siteActivity, Request $request, string $date): ?int
     {
         $day = Carbon::parse($date);
         $holiday = DB::table('holidays')->whereDate('date', $date)
