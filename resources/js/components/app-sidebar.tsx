@@ -1,3 +1,4 @@
+import NavMenu from '@/components/nav-menu';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -44,7 +45,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMenu />
             </SidebarContent>
 
             <SidebarFooter>

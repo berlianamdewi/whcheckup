@@ -1,3 +1,4 @@
+import { downloadTemplate, excelToCsv } from '@/lib/excel';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
@@ -22,16 +23,16 @@ export default function Import({ reasons, preview, saved }: { reasons: string[];
                 <section className="space-y-2 rounded-xl border p-4">
                     <h2 className="font-semibold">1. Unduh template</h2>
                     <input className={box} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-                    <a className="inline-block rounded-md border px-4 py-2 text-sm font-medium" href={route('import.template', { date })}>Unduh template</a>
-                    <p className="text-muted-foreground text-sm">Isi di Excel, simpan tetap sebagai CSV. Kategori harus sama persis: {reasons.join('; ')}.</p>
+                    <button type="button" className="inline-block rounded-md border px-4 py-2 text-sm font-medium" onClick={() => downloadTemplate(route('import.template', { date }), `laporan-${date}.xlsx`)}>Unduh template</button>
+                    <p className="text-muted-foreground text-sm">Isi kolom aktual di Excel, lalu simpan. Kategori harus sama persis: {reasons.join('; ')}.</p>
                 </section>
 
                 <section className="space-y-2 rounded-xl border p-4">
                     <h2 className="font-semibold">2. Unggah dan periksa</h2>
-                    <input className={box} type="file" accept=".csv" onChange={async (e) => {
+                    <input className={box} type="file" accept=".xlsx" onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
-                        const text = await file.text();
+                        const text = await excelToCsv(file);
                         setCsv(text);
                         send(text, false);
                         e.target.value = '';
