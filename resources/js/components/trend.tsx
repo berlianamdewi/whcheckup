@@ -1,10 +1,3 @@
-#!/bin/bash
-# Jalankan dari folder project: bash langkah7.sh
-set -e
-P=resources/js/pages/ringkasan/index.tsx
-[ -f $P ] || { echo "Jalankan di folder project"; exit 1; }
-
-cat > resources/js/components/trend.tsx << 'EOF'
 import { useEffect, useRef, useState } from 'react';
 
 const day = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
@@ -53,18 +46,3 @@ export default function Trend({ data }: { data: { date: string; value: number }[
         </div>
     );
 }
-EOF
-
-# ganti grafik lama
-sed -i "/^const day = /d; /^function Trend/,/^}/d" $P
-grep -q "components/trend" $P || sed -i "1i import Trend from '@/components/trend';" $P
-
-# kolom tabel sama lebar
-sed -i 's/w-full min-w-\[760px\] border-separate/w-full min-w-[960px] table-fixed border-separate/; s|<th className="text-left">Site</th>|<th className="w-16 text-left">Site</th>|' $P
-
-# sidebar
-sed -i "s/Laravel Starter Kit/WH Check Up/" resources/js/components/app-logo.tsx
-sed -i "/<NavFooter items/d; s/title: 'Dashboard'/title: 'Beranda'/" resources/js/components/app-sidebar.tsx
-
-npm run build
-echo "Selesai."
