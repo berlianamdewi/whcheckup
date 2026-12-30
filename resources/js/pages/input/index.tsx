@@ -1,3 +1,4 @@
+import Entry from '@/components/entry';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { FormEvent } from 'react';
@@ -11,49 +12,6 @@ type Props = {
 
 const box = 'w-full rounded-md border bg-background px-3 py-2 text-base';
 
-function Entry({ date, rows, reasons }: Pick<Props, 'date' | 'rows' | 'reasons'>) {
-    const form = useForm({
-        date,
-        rows: rows.map((r) => ({ unit_id: r.unit_id, actual: String(r.actual ?? ''), reason_category_id: String(r.reason_category_id ?? ''), comment: r.comment ?? '' })),
-    });
-    const set = (i: number, key: 'actual' | 'reason_category_id' | 'comment', value: string) =>
-        form.setData('rows', form.data.rows.map((r, n) => (n === i ? { ...r, [key]: value } : r)));
-    const submit = (e: FormEvent) => {
-        e.preventDefault();
-        form.post(route('input.store'), { preserveScroll: true });
-    };
-    const errors = form.errors as Record<string, string>;
-
-    return (
-        <form onSubmit={submit} className="space-y-3">
-            {rows.map((r, i) => {
-                const value = form.data.rows[i];
-                const differs = !!r.target && value.actual !== '' && Number(value.actual) !== r.target;
-                return (
-                    <div key={r.unit_id} className="space-y-2 rounded-lg border p-3">
-                        <div className="flex justify-between text-sm">
-                            <span className="font-medium">{r.name}</span>
-                            <span className="text-muted-foreground">Target {r.target ?? 'belum diset'}</span>
-                        </div>
-                        <input className={box} type="number" inputMode="numeric" min="0" placeholder="Aktual" value={value.actual} onChange={(e) => set(i, 'actual', e.target.value)} />
-                        {differs && (
-                            <>
-                                <select className={box} value={value.reason_category_id} onChange={(e) => set(i, 'reason_category_id', e.target.value)}>
-                                    <option value="">Pilih reason</option>
-                                    {reasons.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-                                </select>
-                                <input className={box} placeholder="Komentar (opsional)" value={value.comment} onChange={(e) => set(i, 'comment', e.target.value)} />
-                            </>
-                        )}
-                        <p className="text-sm text-red-600">{errors[`rows.${i}.reason_category_id`] ?? errors[`rows.${i}.actual`]}</p>
-                    </div>
-                );
-            })}
-            <button className="w-full rounded-md bg-primary py-3 text-primary-foreground disabled:opacity-50" disabled={form.processing}>Simpan</button>
-            {form.recentlySuccessful && <p className="text-sm text-green-600">Tersimpan.</p>}
-        </form>
-    );
-}
 
 export default function Input({ site, shift, date, selected, activities, rows, reasons }: Props) {
     return (

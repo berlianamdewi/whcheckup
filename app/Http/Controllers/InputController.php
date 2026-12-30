@@ -68,7 +68,7 @@ class InputController extends Controller
                 ->leftJoin('daily_reports as r', fn ($j) => $j->on('r.unit_id', '=', 'units.id')->where('r.date', $date))
                 ->where('sa.id', $selected)
                 ->orderBy('units.name')
-                ->get(['units.id as unit_id', 'units.name', 'r.actual', 'r.target', 'r.reason_category_id', 'r.comment'])
+                ->get(['units.id as unit_id', 'units.name', 'r.actual', 'r.target', 'r.reason_category_id', 'r.comment', 'r.why', 'r.what', 'r.happened'])
                 ->map(function ($row) use ($target) {
                     $row->target ??= $target;
 
@@ -96,6 +96,9 @@ class InputController extends Controller
             'rows.*.actual' => 'nullable|integer|min:0|max:10000000',
             'rows.*.reason_category_id' => 'nullable|exists:reason_categories,id',
             'rows.*.comment' => 'nullable|string|max:500',
+            'rows.*.why' => 'nullable|string|max:500',
+            'rows.*.what' => 'nullable|string|max:500',
+            'rows.*.happened' => 'nullable|string|max:1000',
         ]);
 
         DB::transaction(function () use ($data, $request, $date) {
@@ -111,8 +114,16 @@ class InputController extends Controller
                 $target = $old->target ?? $this->target($unit->sa_id, $request, $date);
                 $reason = $row['reason_category_id'] ?? null;
 
-                if ($target && (int) $row['actual'] !== (int) $target && ! $reason) {
-                    throw ValidationException::withMessages(["rows.$i.reason_category_id" => 'Pilih reason, angkanya beda dari target.']);
+                if ($target && $row['actual'] < $target) {
+                    $missing = [];
+                    foreach (['reason_category_id', 'why', 'what', 'happened'] as $field) {
+                        if (empty($row[$field])) {
+                            $missing["rows.$i.$field"] = 'Wajib diisi kalau di bawah target.';
+                        }
+                    }
+                    if ($missing) {
+                        throw ValidationException::withMessages($missing);
+                    }
                 }
 
                 DB::table('daily_reports')->updateOrInsert($key, [
@@ -120,6 +131,9 @@ class InputController extends Controller
                     'target' => $target,
                     'reason_category_id' => $reason,
                     'comment' => $row['comment'] ?? null,
+                    'why' => $row['why'] ?? null,
+                    'what' => $row['what'] ?? null,
+                    'happened' => $row['happened'] ?? null,
                     'input_by' => $request->user()->id,
                     'updated_at' => now(),
                 ] + ($old ? [] : ['created_at' => now()]));

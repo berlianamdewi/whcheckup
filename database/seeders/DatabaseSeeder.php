@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
             DB::table('activities')->insert(['name' => $name, 'sort' => $i + 1]);
         }
 
-        foreach (['Man power: absensi', 'Man power: anak magang/harian baru', 'Breakdown', 'Lain-lain'] as $name) {
+        foreach ([] as $name) {
             DB::table('reason_categories')->insert(['name' => $name]);
         }
 
