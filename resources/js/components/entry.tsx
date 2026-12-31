@@ -1,17 +1,12 @@
 import { useForm } from '@inertiajs/react';
-import { FormEvent } from 'react';
+import { FormEvent, useState } from 'react';
 
+type Reason = { id: number; name: string; category: string };
 type Row = { unit_id: number; name: string; actual: number | null; target: number | null; reason_category_id: number | null; comment: string | null; why?: string | null; what?: string | null; happened?: string | null };
-type Props = { date: string; rows: Row[]; reasons: { id: number; name: string }[] };
 
 const box = 'w-full rounded-md border bg-background px-3 py-2 text-base';
-const texts = [
-    ['why', 'Why: apa penyebabnya?'],
-    ['what', 'What: kendalanya apa?'],
-    ['happened', 'Happen: kronologinya gimana?'],
-] as const;
 
-export default function Entry({ date, rows, reasons }: Props) {
+export default function Entry({ date, rows, reasons }: { date: string; rows: Row[]; reasons: Reason[] }) {
     const form = useForm({
         date,
         rows: rows.map((r) => ({
@@ -19,12 +14,14 @@ export default function Entry({ date, rows, reasons }: Props) {
             why: r.why ?? '', what: r.what ?? '', happened: r.happened ?? '', comment: r.comment ?? '',
         })),
     });
-    const set = (i: number, key: string, value: string) => form.setData('rows', form.data.rows.map((r, n) => (n === i ? { ...r, [key]: value } : r)));
+    const [picked, setPicked] = useState(rows.map((r) => reasons.find((x) => x.id === r.reason_category_id)?.category ?? ''));
+    const set = (i: number, change: object) => form.setData('rows', form.data.rows.map((r, n) => (n === i ? { ...r, ...change } : r)));
     const submit = (e: FormEvent) => {
         e.preventDefault();
         form.post(route('input.store'), { preserveScroll: true });
     };
     const errors = form.errors as Record<string, string>;
+    const categories = [...new Set(reasons.map((r) => r.category))];
 
     return (
         <form onSubmit={submit} className="space-y-3">
@@ -33,7 +30,6 @@ export default function Entry({ date, rows, reasons }: Props) {
                 const filled = v.actual !== '' && !!r.target;
                 const pct = filled ? Math.round((Number(v.actual) / r.target!) * 100) : null;
                 const short = filled && Number(v.actual) < r.target!;
-                const failed = Object.keys(errors).some((k) => k.startsWith(`rows.${i}.`));
                 return (
                     <div key={r.unit_id} className="space-y-2 rounded-xl border p-4">
                         <div className="flex items-center justify-between">
@@ -41,21 +37,28 @@ export default function Entry({ date, rows, reasons }: Props) {
                             {pct !== null && <span className={`text-2xl font-bold ${pct >= 100 ? 'text-green-600' : pct >= 90 ? 'text-blue-600' : 'text-amber-600'}`}>{pct}%</span>}
                         </div>
                         <p className="text-muted-foreground text-sm">Target {r.target ?? 'belum diset'}</p>
-                        <input className={box} type="number" inputMode="numeric" min="0" placeholder="Hasil aktual" value={v.actual} onChange={(e) => set(i, 'actual', e.target.value)} />
+                        <input className={box} type="number" inputMode="numeric" min="0" placeholder="Hasil aktual" value={v.actual} onChange={(e) => set(i, { actual: e.target.value })} />
                         {short && (
                             <div className="space-y-2">
-                                <p className="rounded-md bg-amber-100 p-2 text-sm font-medium text-amber-900">Kurang {r.target! - Number(v.actual)}. Isi kendalanya ya.</p>
-                                <select className={box} value={v.reason_category_id} onChange={(e) => set(i, 'reason_category_id', e.target.value)}>
-                                    <option value="">Kategori kendala</option>
-                                    {reasons.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                                <p className="rounded-md bg-amber-100 p-2 text-sm font-medium text-amber-900">Kenapa belum achieve? (kurang {r.target! - Number(v.actual)})</p>
+                                <select className={box} value={picked[i]} onChange={(e) => { setPicked(picked.map((c, n) => (n === i ? e.target.value : c))); set(i, { reason_category_id: '' }); }}>
+                                    <option value="">Pilih kategori</option>
+                                    {categories.map((c) => <option key={c}>{c}</option>)}
                                 </select>
-                                {texts.map(([key, label]) => (
-                                    <textarea key={key} className={box} rows={2} placeholder={label} value={v[key]} onChange={(e) => set(i, key, e.target.value)} />
-                                ))}
-                                <input className={box} placeholder="Catatan SPV (opsional)" value={v.comment} onChange={(e) => set(i, 'comment', e.target.value)} />
+                                <select className={box} disabled={!picked[i]} value={v.reason_category_id} onChange={(e) => set(i, { reason_category_id: e.target.value })}>
+                                    <option value="">Pilih sub kategori</option>
+                                    {reasons.filter((x) => x.category === picked[i]).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                                </select>
+                                <textarea className={box} rows={2} placeholder="Notes (opsional)" value={v.comment} onChange={(e) => set(i, { comment: e.target.value })} />
+                                <details className="text-sm">
+                                    <summary className="cursor-pointer">Why / What / Happen (opsional)</summary>
+                                    {(['why', 'what', 'happened'] as const).map((key) => (
+                                        <textarea key={key} className={`${box} mt-2`} rows={2} placeholder={key === 'happened' ? 'Happen' : key === 'why' ? 'Why' : 'What'} value={v[key]} onChange={(e) => set(i, { [key]: e.target.value })} />
+                                    ))}
+                                </details>
                             </div>
                         )}
-                        {failed && <p className="text-sm text-red-600">Lengkapi kategori, Why, What, dan Happen.</p>}
+                        {errors[`rows.${i}.reason_category_id`] && <p className="text-sm text-red-600">Pilih kategori dan sub kategori.</p>}
                     </div>
                 );
             })}

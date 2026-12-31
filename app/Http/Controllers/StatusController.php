@@ -16,7 +16,7 @@ class StatusController extends Controller
             ->join('site_activities as sa', 'sa.id', '=', 'u.site_activity_id')
             ->where('sa.site_id', $request->user()->site_id)
             ->where('u.shift', $request->user()->shift)
-            ->where('u.active', true)
+            ->where('u.active', true)->whereIn('sa.activity_id', DB::table('activity_user')->where('user_id', $request->user()->id)->pluck('activity_id'))
             ->whereIn('sa.unit_type', ['person', 'team']);
     }
 

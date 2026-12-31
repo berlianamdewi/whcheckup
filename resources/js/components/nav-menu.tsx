@@ -10,7 +10,7 @@ const menus = {
         { title: 'Kehadiran', url: '/status', icon: UserCheck },
         { title: 'Atur unit', url: '/setup', icon: Settings2 },
     ],
-    admin: [ringkasan, { title: 'User & target', url: '/admin', icon: Users }],
+    admin: [ringkasan, { title: 'Tugas SPV', url: '/tugas', icon: UserCheck }, { title: 'User & target', url: '/admin', icon: Users }],
     nasional: [ringkasan],
     kepala_site: [ringkasan],
 };

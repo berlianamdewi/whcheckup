@@ -17,7 +17,7 @@ class InputController extends Controller
             ->join('site_activities as sa', 'sa.id', '=', 'units.site_activity_id')
             ->where('sa.site_id', $request->user()->site_id)
             ->where('units.shift', $request->user()->shift)
-            ->where('units.active', true);
+            ->where('units.active', true)->whereIn('sa.activity_id', DB::table('activity_user')->where('user_id', $request->user()->id)->pluck('activity_id'));
     }
 
     protected function target(int $siteActivity, Request $request, string $date): ?int
@@ -83,7 +83,7 @@ class InputController extends Controller
             'selected' => $selected,
             'activities' => $activities,
             'rows' => $rows,
-            'reasons' => DB::table('reason_categories')->where('active', true)->orderBy('id')->get(['id', 'name']),
+            'reasons' => DB::table('reason_categories')->where('active', true)->orderBy('id')->get(['id', 'name', 'category']),
         ]);
     }
 
@@ -116,7 +116,7 @@ class InputController extends Controller
 
                 if ($target && $row['actual'] < $target) {
                     $missing = [];
-                    foreach (['reason_category_id', 'why', 'what', 'happened'] as $field) {
+                    foreach (['reason_category_id'] as $field) {
                         if (empty($row[$field])) {
                             $missing["rows.$i.$field"] = 'Wajib diisi kalau di bawah target.';
                         }

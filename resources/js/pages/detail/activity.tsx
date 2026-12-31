@@ -59,9 +59,9 @@ export default function Activity({ site, filters, activity, pct, last, units, re
                         {notes.map((n, i) => (
                             <div key={i}>
                                 <p className="text-muted-foreground">{n.date} · {n.unit} · Shift {n.shift} · {n.reason}</p>
-                                <p><b>Why</b> {n.why}</p>
-                                <p><b>What</b> {n.what}</p>
-                                <p><b>Happen</b> {n.happened}</p>
+                                {n.comment && <p>{n.comment}</p>}{n.why && <p><b>Why</b> {n.why}</p>}
+                                {n.what && <p><b>What</b> {n.what}</p>}
+                                {n.happened && <p><b>Happen</b> {n.happened}</p>}
                             </div>
                         ))}
                     </section>

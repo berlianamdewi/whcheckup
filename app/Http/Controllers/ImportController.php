@@ -101,8 +101,8 @@ class ImportController extends InputController
             if ($r['kategori'] !== '' && ! $reason) {
                 $errors[] = 'kategori tidak ada di daftar';
             }
-            if ($target && $actual !== null && $actual < $target && (! $reason || $r['why'] === '' || $r['what'] === '' || $r['happen'] === '')) {
-                $errors[] = 'di bawah target: isi kategori, why, what, happen';
+            if ($target && $actual !== null && $actual < $target && ! $reason) {
+                $errors[] = 'di bawah target: isi kategori';
             }
 
             $rows[] = [

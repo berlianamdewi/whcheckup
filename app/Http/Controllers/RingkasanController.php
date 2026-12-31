@@ -54,7 +54,7 @@ class RingkasanController extends Controller
             ],
             'isAdmin' => $user->role === 'admin',
             'sites' => DB::table('sites')->when($siteId, fn ($q) => $q->where('id', $siteId))->orderBy('id')->get(),
-            'activities' => DB::table('activities')->orderBy('sort')->get(['id', 'name']),
+            'activities' => DB::table('activities')->where('active', true)->orderBy('sort')->get(['id', 'name']),
             'cells' => $inPeriod->groupBy(fn ($r) => "{$r->site_id}-{$r->activity_id}")->map(fn ($g) => round($pct($g))),
             'trend' => $rows->groupBy('date')->sortKeys()->map(fn ($g, $d) => ['date' => $d, 'value' => round($pct($g))])->values(),
             'reasons' => $base($from)

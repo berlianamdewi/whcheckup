@@ -32,7 +32,7 @@ class DetailController extends Controller
             ->whereBetween('r.date', [$from->toDateString(), $to->toDateString()])
             ->whereNotNull('r.actual')->where('r.target', '>', 0)
             ->orderByDesc('r.date')
-            ->get(['r.date', 'r.actual', 'r.target', 'r.why', 'r.what', 'r.happened', 'rc.name as reason',
+            ->get(['r.date', 'r.actual', 'r.target', 'r.why', 'r.what', 'r.happened', 'r.comment', 'rc.name as reason',
                 'u.id as unit_id', 'u.name as unit', 'u.shift', 'sa.id as sa', 'sa.activity_id', 'sa.variant']);
 
         return [$site, $reports, ['period' => $period, 'date' => $date->toDateString()]];
@@ -46,7 +46,7 @@ class DetailController extends Controller
     public function site(Request $request, int $site)
     {
         [$siteRow, $reports, $filters] = $this->context($request, $site);
-        $names = DB::table('activities')->orderBy('sort')->pluck('name', 'id');
+        $names = DB::table('activities')->where('active', true)->orderBy('sort')->pluck('name', 'id');
 
         return Inertia::render('detail/site', [
             'site' => $siteRow,
@@ -82,12 +82,12 @@ class DetailController extends Controller
         return Inertia::render('detail/activity', [
             'site' => $siteRow,
             'filters' => $filters,
-            'activity' => DB::table('activities')->where('id', $activity)->value('name'),
+            'activity' => DB::table('activities')->where('active', true)->where('id', $activity)->value('name'),
             'pct' => $reports->isEmpty() ? null : $this->pct($reports),
             'units' => $units,
             'last' => $last,
             'reasons' => $reports->whereNotNull('reason')->countBy('reason')->sortDesc(),
-            'notes' => $reports->whereNotNull('why')->take(5)->values(),
+            'notes' => $reports->whereNotNull('reason')->take(5)->values(),
         ]);
     }
 }

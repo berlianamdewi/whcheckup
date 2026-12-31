@@ -24,7 +24,7 @@ export default function Import({ reasons, preview, saved }: { reasons: string[];
                     <h2 className="font-semibold">1. Unduh template</h2>
                     <input className={box} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
                     <button type="button" className="inline-block rounded-md border px-4 py-2 text-sm font-medium" onClick={() => downloadTemplate(route('import.template', { date }), `laporan-${date}.xlsx`)}>Unduh template</button>
-                    <p className="text-muted-foreground text-sm">Isi kolom aktual di Excel, lalu simpan. Kategori harus sama persis: {reasons.join('; ')}.</p>
+                    <p className="text-muted-foreground text-sm">Isi kolom aktual di Excel, lalu simpan. Kolom kategori diisi sub kategori, persis seperti pilihan di form ({reasons.length} pilihan).</p>
                 </section>
 
                 <section className="space-y-2 rounded-xl border p-4">

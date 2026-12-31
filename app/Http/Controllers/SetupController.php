@@ -13,11 +13,11 @@ class SetupController extends Controller
         $user = $request->user();
 
         return Inertia::render('setup/index', [
-            'activities' => DB::table('activities')->orderBy('sort')->get(['id', 'name']),
+            'activities' => DB::table('activities')->where('active', true)->whereIn('id', DB::table('activity_user')->where('user_id', $user->id)->pluck('activity_id'))->orderBy('sort')->get(['id', 'name']),
             'units' => DB::table('units')
                 ->join('site_activities as sa', 'sa.id', '=', 'units.site_activity_id')
                 ->join('activities as a', 'a.id', '=', 'sa.activity_id')
-                ->where('sa.site_id', $user->site_id)->where('units.shift', $user->shift)->where('units.active', true)
+                ->where('sa.site_id', $user->site_id)->where('units.shift', $user->shift)->where('units.active', true)->whereIn('sa.activity_id', DB::table('activity_user')->where('user_id', $request->user()->id)->pluck('activity_id'))
                 ->orderBy('a.sort')->orderBy('units.name')
                 ->get(['units.id', 'units.name', 'a.name as activity', 'sa.variant', 'sa.unit_type', 'sa.uom']),
         ]);
@@ -27,7 +27,7 @@ class SetupController extends Controller
     {
         $user = $request->user();
         $data = $request->validate([
-            'activity_id' => 'required|exists:activities,id',
+            'activity_id' => ['required', \Illuminate\Validation\Rule::exists('activity_user', 'activity_id')->where('user_id', $user->id)],
             'variant' => 'nullable|in:Gulung,Peti,HPL,ACP',
             'unit_type' => 'required|in:person,team,line,shift',
             'uom' => 'required|string|max:20',
@@ -71,7 +71,7 @@ class SetupController extends Controller
     {
         $unit = DB::table('units')->join('site_activities as sa', 'sa.id', '=', 'units.site_activity_id')
             ->where('units.id', $id)->where('sa.site_id', $request->user()->site_id)
-            ->where('units.shift', $request->user()->shift)->exists();
+            ->where('units.shift', $request->user()->shift)();
         abort_unless($unit, 403);
         DB::table('units')->where('id', $id)->update(['active' => false]);
 

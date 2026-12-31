@@ -14,7 +14,7 @@ class AdminController extends Controller
     {
         return Inertia::render('admin/index', [
             'sites' => DB::table('sites')->orderBy('code')->get(),
-            'activities' => DB::table('activities')->orderBy('sort')->get(),
+            'activities' => DB::table('activities')->where('active', true)->orderBy('sort')->get(),
             'users' => DB::table('users')->orderBy('name')->get(['id', 'name', 'email', 'role', 'site_id', 'shift']),
             'targets' => DB::table('targets as t')
                 ->join('site_activities as sa', 'sa.id', '=', 't.site_activity_id')
