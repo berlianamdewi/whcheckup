@@ -6,7 +6,7 @@ const ringkasan = { title: 'Ringkasan', url: '/ringkasan', icon: LayoutGrid };
 const menus = {
     spv: [
         { title: 'Input harian', url: '/input', icon: ClipboardList },
-        { title: 'Impor Excel', url: '/import', icon: FileSpreadsheet },
+        { title: 'Impor Excel', url: '/rekap', icon: FileSpreadsheet },
         { title: 'Kehadiran', url: '/status', icon: UserCheck },
         { title: 'Atur unit', url: '/setup', icon: Settings2 },
     ],

@@ -27,3 +27,4 @@ require __DIR__.'/ringkasan.php';
 require __DIR__.'/detail.php';
 require __DIR__.'/import.php';
 require __DIR__.'/tugas.php';
+require __DIR__.'/rekap.php';
