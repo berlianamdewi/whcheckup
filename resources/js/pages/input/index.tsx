@@ -17,7 +17,7 @@ export default function Input({ site, shift, date, selected, activities, rows, r
     return (
         <AppLayout>
             <Head title="Input harian" />
-            <div className="mx-auto w-full max-w-xl space-y-4 p-4">
+            <div className="mx-auto w-full max-w-4xl space-y-4 p-4">
                 <h1 className="text-xl font-semibold">Input harian · {site} · Shift {shift}</h1>
                 <input className={box} type="date" value={date} onChange={(e) => e.target.value && router.get(route('input'), { date: e.target.value })} />
                 {selected ? (

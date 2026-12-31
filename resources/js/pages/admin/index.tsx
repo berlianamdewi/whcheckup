@@ -1,3 +1,4 @@
+import { TargetTable, UserTable } from '@/components/tables';
 import AppLayout from '@/layouts/app-layout';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEvent } from 'react';
@@ -56,14 +57,7 @@ export default function Admin({ sites, activities, users, targets }: Props) {
                         </div>
                     </form>
                     {errors(user.errors)}
-                    <ul className="divide-y rounded-lg border text-sm">
-                        {users.map((u) => (
-                            <li key={u.id} className="flex justify-between gap-2 p-3">
-                                <span>{u.name} · {u.role} {sites.find((s) => s.id === u.site_id)?.code} {u.shift ? `· Shift ${u.shift}` : ''}</span>
-                                <button className="underline" onClick={() => user.setData({ id: u.id, name: u.name, email: u.email, password: '', role: u.role, site_id: String(u.site_id ?? ''), shift: String(u.shift ?? 1) })}>Edit</button>
-                            </li>
-                        ))}
-                    </ul>
+                    <UserTable users={users} sites={sites} onEdit={(u) => { user.setData({ id: u.id, name: u.name, email: u.email, password: '', role: u.role, site_id: String(u.site_id ?? ''), shift: String(u.shift ?? 1) }); window.scrollTo(0, 0); }} />
                 </section>
 
                 <section className="space-y-3">
@@ -81,11 +75,7 @@ export default function Admin({ sites, activities, users, targets }: Props) {
                         <div className="md:col-span-3"><button className={btn} disabled={target.processing}>Simpan target</button></div>
                     </form>
                     {errors(target.errors)}
-                    <ul className="divide-y rounded-lg border text-sm">
-                        {targets.map((t) => (
-                            <li key={t.id} className="p-3">{t.code} · {t.name} {t.variant} · {t.weekday} / Sabtu {t.saturday} · mulai {t.effective_from}</li>
-                        ))}
-                    </ul>
+                    <TargetTable targets={targets} />
                 </section>
             </div>
         </AppLayout>
